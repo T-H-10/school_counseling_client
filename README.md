@@ -2,6 +2,12 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Security checks
+
+- Run `npm audit` before every release and fix reported vulnerabilities.
+- The API base URL comes from `VITE_API_BASE_URL` (`.env.development` for dev). Never commit `.env` / `.env.production`.
+- JWT access tokens live in memory only; the refresh token is an httpOnly cookie — never store tokens in localStorage.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
