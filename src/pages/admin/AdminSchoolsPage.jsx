@@ -17,7 +17,7 @@ export default function AdminSchoolsPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { fetchAll() }, [fetchAll])
+  useEffect(() => { fetchAll() }, [fetchAll]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const openAdd = () => setModal({ open: true, school: null })
   const openEdit = school => setModal({ open: true, school })

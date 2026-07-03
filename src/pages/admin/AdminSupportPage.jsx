@@ -29,7 +29,7 @@ export default function AdminSupportPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { fetchAll() }, [fetchAll])
+  useEffect(() => { fetchAll() }, [fetchAll]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const handleResolve = async (id) => {
     setResolving(id)

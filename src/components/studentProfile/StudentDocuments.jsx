@@ -18,7 +18,7 @@ export default function StudentDocuments({ studentId, studentName }) {
       .finally(() => setLoading(false))
   }, [studentId])
 
-  useEffect(() => { fetchDocs() }, [fetchDocs])
+  useEffect(() => { fetchDocs() }, [fetchDocs]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const presetStudent = studentId
     ? { value: studentId, label: studentName ?? String(studentId) }

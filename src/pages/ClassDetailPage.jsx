@@ -35,6 +35,7 @@ export default function ClassDetailPage() {
   // Fetch all pages so the full roster is shown for classes with > 20 students.
   useEffect(() => {
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setStudentsLoading(true)
 
     const fetchAll = async () => {
@@ -66,7 +67,7 @@ export default function ClassDetailPage() {
       .finally(() => setDocsLoading(false))
   }, [level, number])
 
-  useEffect(() => { fetchDocs() }, [fetchDocs])
+  useEffect(() => { fetchDocs() }, [fetchDocs]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const displayName = levelName ? `${levelName}׳ ${number}` : `${number}`
   const presetClassLevel = levelName

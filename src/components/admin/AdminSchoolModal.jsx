@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { createSchool, updateSchool } from '../../api/schools'
 import { parseApiErrors } from '../../utils/apiError'
@@ -15,12 +15,20 @@ export default function AdminSchoolModal({ isOpen, onClose, onSuccess, school })
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const prevIsOpenRef = useRef(false)
+  const prevSchoolIdRef = useRef(null)
 
   useEffect(() => {
-    if (!isOpen) return
-    setErrors({})
-    setForm(isEdit ? { name: school.name, institution_code: school.institution_code, address: school.address ?? '', phone: school.phone ?? '' } : EMPTY)
-  }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+    const isOpening = isOpen && !prevIsOpenRef.current
+    const schoolChanged = school?.id !== prevSchoolIdRef.current
+
+    if ((isOpening || schoolChanged) && isOpen) {
+      setErrors({})
+      setForm(isEdit ? { name: school.name, institution_code: school.institution_code, address: school.address ?? '', phone: school.phone ?? '' } : EMPTY)
+    }
+    prevIsOpenRef.current = isOpen
+    prevSchoolIdRef.current = school?.id
+  }, [isOpen, school, isEdit])
 
   if (!isOpen) return null
 

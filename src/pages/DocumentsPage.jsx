@@ -16,7 +16,8 @@ export default function DocumentsPage() {
   const [error, setError]           = useState(false)
   const [showUpload, setShowUpload] = useState(false)
 
-  const fetchAll = useCallback(() => {
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setError(false)
     getDocuments({ category: activeTab })
@@ -25,7 +26,14 @@ export default function DocumentsPage() {
       .finally(() => setLoading(false))
   }, [activeTab])
 
-  useEffect(() => { fetchAll() }, [fetchAll])
+  const fetchAll = useCallback(() => {
+    setLoading(true)
+    setError(false)
+    getDocuments({ category: activeTab })
+      .then(d => setDocuments(Array.isArray(d) ? d : d.results ?? []))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false))
+  }, [activeTab])
 
   return (
     <div data-testid="documents-page">

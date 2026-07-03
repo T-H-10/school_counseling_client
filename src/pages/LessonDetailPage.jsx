@@ -22,7 +22,8 @@ export default function LessonDetailPage() {
   const [deletingAssignmentId, setDeletingAssignmentId] = useState(null)
   const [confirmingDelete, setConfirmingDelete]         = useState(false)
 
-  const fetchLesson = useCallback(() => {
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setError(false)
     getLesson(id)
@@ -31,7 +32,14 @@ export default function LessonDetailPage() {
       .finally(() => setLoading(false))
   }, [id])
 
-  useEffect(() => { fetchLesson() }, [fetchLesson])
+  const fetchLesson = useCallback(() => {
+    setLoading(true)
+    setError(false)
+    getLesson(id)
+      .then(setLesson)
+      .catch(() => setError(true))
+      .finally(() => setLoading(false))
+  }, [id])
 
   const handleDeleteAssignment = async () => {
     if (!deletingAssignmentId) return

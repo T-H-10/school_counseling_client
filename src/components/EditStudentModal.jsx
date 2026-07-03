@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { updateStudent } from '../api/students'
 import { parseApiErrors } from '../utils/apiError'
@@ -10,21 +10,29 @@ export default function EditStudentModal({ isOpen, onClose, onSuccess, student }
   const [form, setForm]               = useState({})
   const [saving, setSaving]           = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
+  const prevIsOpenRef = useRef(false)
+  const prevStudentIdRef = useRef(null)
 
   useEffect(() => {
-    if (!isOpen || !student) return
-    setForm({
-      full_name:      student.full_name      ?? '',
-      id_number:      student.id_number      ?? '',
-      address:        student.address        ?? '',
-      notes:          student.notes          ?? '',
-      mother_name:    student.mother_name    ?? '',
-      mother_phone:   student.mother_phone   ?? '',
-      father_name:    student.father_name    ?? '',
-      father_phone:   student.father_phone   ?? '',
-      parents_status: student.parents_status ?? '',
-    })
-    setFieldErrors({})
+    const isOpening = isOpen && !prevIsOpenRef.current
+    const studentChanged = student?.id !== prevStudentIdRef.current
+
+    if ((isOpening || studentChanged) && isOpen && student) {
+      setForm({
+        full_name:      student.full_name      ?? '',
+        id_number:      student.id_number      ?? '',
+        address:        student.address        ?? '',
+        notes:          student.notes          ?? '',
+        mother_name:    student.mother_name    ?? '',
+        mother_phone:   student.mother_phone   ?? '',
+        father_name:    student.father_name    ?? '',
+        father_phone:   student.father_phone   ?? '',
+        parents_status: student.parents_status ?? '',
+      })
+      setFieldErrors({})
+    }
+    prevIsOpenRef.current = isOpen
+    prevStudentIdRef.current = student?.id
   }, [isOpen, student])
 
   if (!isOpen || !student) return null

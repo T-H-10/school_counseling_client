@@ -5,7 +5,7 @@ import UploadDocumentModal from './UploadDocumentModal'
 export default function DocumentList({ documents, loading, onRefresh, defaultCategory, compact }) {
   const [editingDoc, setEditingDoc] = useState(null)
 
-  const handleDeleted = (id) => {
+  const handleDeleted = () => {
     onRefresh()
   }
 

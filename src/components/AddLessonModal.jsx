@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { createLesson } from '../api/lessons'
 import { getSchoolYears } from '../api/schoolYears'
@@ -11,6 +11,7 @@ export default function AddLessonModal({ isOpen, onClose, onSuccess }) {
   const [form, setForm]           = useState(INITIAL_FORM)
   const [schoolYears, setSchoolYears] = useState([])
   const [saving, setSaving]       = useState(false)
+  const prevIsOpenRef = useRef(false)
 
   useEffect(() => {
     getSchoolYears()
@@ -18,7 +19,12 @@ export default function AddLessonModal({ isOpen, onClose, onSuccess }) {
       .catch(() => {})
   }, [])
 
-  useEffect(() => { if (isOpen) setForm(INITIAL_FORM) }, [isOpen])
+  useEffect(() => {
+    if (isOpen && !prevIsOpenRef.current) {
+      setForm(INITIAL_FORM)
+    }
+    prevIsOpenRef.current = isOpen
+  }, [isOpen])
 
   if (!isOpen) return null
 

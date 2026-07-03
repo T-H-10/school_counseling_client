@@ -17,7 +17,7 @@ export default function AdminSchoolYearsPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { fetchAll() }, [fetchAll])
+  useEffect(() => { fetchAll() }, [fetchAll]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const openAdd = () => setModal({ open: true, schoolYear: null })
   const openEdit = schoolYear => setModal({ open: true, schoolYear })

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { updateStudentEvent } from '../api/studentProfile'
 import { EVENT_TYPE_OPTIONS } from '../constants/eventTypes'
@@ -9,9 +9,14 @@ import { inputClass } from '../utils/formClasses'
 export default function EditEventModal({ event, isOpen, onClose, onSuccess }) {
   const [form, setForm]     = useState(null)
   const [saving, setSaving] = useState(false)
+  const prevIsOpenRef = useRef(false)
+  const prevEventIdRef = useRef(null)
 
   useEffect(() => {
-    if (isOpen && event) {
+    const isOpening = isOpen && !prevIsOpenRef.current
+    const eventChanged = event?.id !== prevEventIdRef.current
+
+    if ((isOpening || eventChanged) && isOpen && event) {
       setForm({
         event_type:  event.event_type,
         date:        toDatetimeLocal(event.date),
@@ -20,6 +25,8 @@ export default function EditEventModal({ event, isOpen, onClose, onSuccess }) {
         description: event.description ?? '',
       })
     }
+    prevIsOpenRef.current = isOpen
+    prevEventIdRef.current = event?.id
   }, [isOpen, event])
 
   if (!isOpen || !form) return null

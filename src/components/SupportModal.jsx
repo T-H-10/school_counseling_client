@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { createSupportRequest } from '../api/support'
 import { parseApiError } from '../utils/apiError'
@@ -11,11 +11,14 @@ export default function SupportModal({ isOpen, onClose }) {
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
+  const prevIsOpenRef = useRef(false)
 
   useEffect(() => {
-    if (!isOpen) return
-    setSubject('')
-    setMessage('')
+    if (isOpen && !prevIsOpenRef.current) {
+      setSubject('')
+      setMessage('')
+    }
+    prevIsOpenRef.current = isOpen
   }, [isOpen])
 
   if (!isOpen) return null

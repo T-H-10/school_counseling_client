@@ -48,6 +48,7 @@ export default function StudentsPage() {
   // Filter change — always resets to page 1 and replaces results
   useEffect(() => {
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setError(false)
     setStudents([])

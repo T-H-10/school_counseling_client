@@ -22,7 +22,7 @@ export default function AdminCounselorsPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { fetchAll() }, [fetchAll])
+  useEffect(() => { fetchAll() }, [fetchAll]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const schoolName = id => schools.find(s => s.id === id)?.name ?? id
 

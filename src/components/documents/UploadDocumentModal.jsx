@@ -23,6 +23,8 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess, docume
   const [errors, setErrors]         = useState({})
   const [saving, setSaving]         = useState(false)
   const fileRef                     = useRef()
+  const prevIsOpenRef               = useRef(false)
+  const prevDocIdRef                = useRef(null)
 
   // Load class levels once
   useEffect(() => {
@@ -33,39 +35,46 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess, docume
 
   // Reset form when opened
   useEffect(() => {
-    if (!isOpen) return
-    setErrors({})
-    setFile(null)
-    if (fileRef.current) fileRef.current.value = ''
+    const isOpening = isOpen && !prevIsOpenRef.current
+    const docChanged = doc?.id !== prevDocIdRef.current
 
-    if (isEdit) {
-      setForm({
-        category:     doc.category,
-        title:        doc.title,
-        description:  doc.description ?? '',
-        class_number: doc.class_number ?? '',
-      })
-      setSelectedClassLevel(
-        doc.class_level
-          ? { value: doc.class_level, label: doc.class_level_name ?? String(doc.class_level) }
-          : null
-      )
-      setSelectedStudent(
-        doc.student
-          ? {
-              value: doc.student,
-              label: doc.student_name && doc.student_id_number
-                ? `${doc.student_name} | ${doc.student_id_number}`
-                : doc.student_name ?? String(doc.student),
-            }
-          : null
-      )
-    } else {
-      setForm({ ...INITIAL, category: defaultCategory ?? 'general', class_number: presetClassNumber ?? '' })
-      setSelectedClassLevel(presetClassLevel ?? null)
-      setSelectedStudent(presetStudent ?? null)
+    if ((isOpening || docChanged) && isOpen) {
+      setErrors({})
+      setFile(null)
+      if (fileRef.current) fileRef.current.value = ''
+
+      if (isEdit) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setForm({
+          category:     doc.category,
+          title:        doc.title,
+          description:  doc.description ?? '',
+          class_number: doc.class_number ?? '',
+        })
+        setSelectedClassLevel(
+          doc.class_level
+            ? { value: doc.class_level, label: doc.class_level_name ?? String(doc.class_level) }
+            : null
+        )
+        setSelectedStudent(
+          doc.student
+            ? {
+                value: doc.student,
+                label: doc.student_name && doc.student_id_number
+                  ? `${doc.student_name} | ${doc.student_id_number}`
+                  : doc.student_name ?? String(doc.student),
+              }
+            : null
+        )
+      } else {
+        setForm({ ...INITIAL, category: defaultCategory ?? 'general', class_number: presetClassNumber ?? '' })
+        setSelectedClassLevel(presetClassLevel ?? null)
+        setSelectedStudent(presetStudent ?? null)
+      }
     }
-  }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+    prevIsOpenRef.current = isOpen
+    prevDocIdRef.current = doc?.id
+  }, [isOpen, doc, isEdit, defaultCategory, presetClassLevel, presetClassNumber, presetStudent])
 
   if (!isOpen) return null
 

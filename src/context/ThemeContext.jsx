@@ -1,13 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { getInitialDark } from './themeHelpers'
 
 const ThemeContext = createContext(null)
-
-function getInitialDark() {
-  const stored = localStorage.getItem('theme')
-  if (stored === 'dark') return true
-  if (stored === 'light') return false
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-}
 
 export function ThemeProvider({ children }) {
   const [isDark, setIsDark] = useState(getInitialDark)
@@ -32,6 +26,7 @@ export function ThemeProvider({ children }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
   return useContext(ThemeContext)
 }

@@ -17,7 +17,8 @@ export default function LessonsPage() {
   const [deletingId, setDeletingId]     = useState(null)
   const [confirming, setConfirming]     = useState(false)
 
-  const fetchAll = useCallback(() => {
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setError(false)
     getLessons()
@@ -26,7 +27,14 @@ export default function LessonsPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { fetchAll() }, [fetchAll])
+  const fetchAll = useCallback(() => {
+    setLoading(true)
+    setError(false)
+    getLessons()
+      .then(d => setLessons(Array.isArray(d) ? d : d.results ?? []))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false))
+  }, [])
 
   const handleDelete = async () => {
     if (!deletingId) return

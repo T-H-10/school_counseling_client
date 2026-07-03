@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import SelectStep from './quickAction/SelectStep'
 import PickStudentStep from './quickAction/PickStudentStep'
 
@@ -12,12 +12,14 @@ export default function QuickActionModal({
 }) {
   const [step, setStep] = useState('select')
   const [selectedStudent, setSelectedStudent] = useState(null)
+  const prevIsOpenRef = useRef(false)
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen && prevIsOpenRef.current) {
       setStep('select')
       setSelectedStudent(null)
     }
+    prevIsOpenRef.current = isOpen
   }, [isOpen])
 
   if (!isOpen) return null

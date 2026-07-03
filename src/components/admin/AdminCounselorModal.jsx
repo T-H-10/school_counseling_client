@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { createCounselor, updateCounselor, resetCounselorPassword } from '../../api/counselors'
 import { getSchools } from '../../api/schools'
@@ -17,20 +17,28 @@ export default function AdminCounselorModal({ isOpen, onClose, onSuccess, counse
   const [showReset, setShowReset] = useState(false)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const prevIsOpenRef = useRef(false)
+  const prevCounselorIdRef = useRef(null)
 
   useEffect(() => {
     getSchools().then(r => setSchools(r.data.results ?? r.data)).catch(() => {})
   }, [])
 
   useEffect(() => {
-    if (!isOpen) return
-    setErrors({})
-    setShowReset(false)
-    setResetPw('')
-    setForm(isEdit
-      ? { full_name: counselor.full_name, username: '', password: '', school: counselor.school }
-      : { full_name: '', username: '', password: '', school: '' })
-  }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+    const isOpening = isOpen && !prevIsOpenRef.current
+    const counselorChanged = counselor?.id !== prevCounselorIdRef.current
+
+    if ((isOpening || counselorChanged) && isOpen) {
+      setErrors({})
+      setShowReset(false)
+      setResetPw('')
+      setForm(isEdit
+        ? { full_name: counselor.full_name, username: '', password: '', school: counselor.school }
+        : { full_name: '', username: '', password: '', school: '' })
+    }
+    prevIsOpenRef.current = isOpen
+    prevCounselorIdRef.current = counselor?.id
+  }, [isOpen, counselor, isEdit])
 
   if (!isOpen) return null
 

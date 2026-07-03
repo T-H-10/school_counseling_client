@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { createStudent } from '../api/students'
 import { getClassLevels } from '../api/classLevels'
@@ -31,19 +31,22 @@ export default function AddStudentModal({ isOpen, onClose, onSuccess }) {
   const [schoolYears, setSchoolYears] = useState([])
   const [classLevels, setClassLevels] = useState([])
   const [loadingLists, setLoadingLists] = useState(false)
+  const prevIsOpenRef = useRef(false)
 
   useEffect(() => {
-    if (!isOpen) return
-    setForm(INITIAL_FORM)
-    setFieldErrors({})
-    setLoadingLists(true)
-    Promise.all([getSchoolYears(), getClassLevels()])
-      .then(([sy, cl]) => {
-        setSchoolYears(sy.results ?? sy)
-        setClassLevels(cl.results ?? cl)
-      })
-      .catch(() => {})
-      .finally(() => setLoadingLists(false))
+    if (isOpen && !prevIsOpenRef.current) {
+      setForm(INITIAL_FORM)
+      setFieldErrors({})
+      setLoadingLists(true)
+      Promise.all([getSchoolYears(), getClassLevels()])
+        .then(([sy, cl]) => {
+          setSchoolYears(sy.results ?? sy)
+          setClassLevels(cl.results ?? cl)
+        })
+        .catch(() => {})
+        .finally(() => setLoadingLists(false))
+    }
+    prevIsOpenRef.current = isOpen
   }, [isOpen])
 
   if (!isOpen) return null

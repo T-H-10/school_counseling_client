@@ -109,8 +109,13 @@ export default function CalendarPage() {
   }, [])
 
   useEffect(() => {
-    fetchEvents(currentRange.current.start, currentRange.current.end)
-  }, [fetchEvents])
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(true)
+    getCalendarEvents(currentRange.current.start, currentRange.current.end)
+      .then(data => setEvents(mapEvents(Array.isArray(data) ? data : [])))
+      .catch(() => setEvents([]))
+      .finally(() => setLoading(false))
+  }, [])
 
   const handleRangeChange = useCallback((range) => {
     let start, end

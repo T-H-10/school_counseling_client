@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { createSchoolYear, updateSchoolYear } from '../../api/schoolYears'
 import { parseApiErrors } from '../../utils/apiError'
@@ -13,12 +13,20 @@ export default function AdminSchoolYearModal({ isOpen, onClose, onSuccess, schoo
   const [form, setForm] = useState({ name: '', is_active: false })
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const prevIsOpenRef = useRef(false)
+  const prevSchoolYearIdRef = useRef(null)
 
   useEffect(() => {
-    if (!isOpen) return
-    setErrors({})
-    setForm(isEdit ? { name: schoolYear.name, is_active: schoolYear.is_active } : { name: '', is_active: false })
-  }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+    const isOpening = isOpen && !prevIsOpenRef.current
+    const schoolYearChanged = schoolYear?.id !== prevSchoolYearIdRef.current
+
+    if ((isOpening || schoolYearChanged) && isOpen) {
+      setErrors({})
+      setForm(isEdit ? { name: schoolYear.name, is_active: schoolYear.is_active } : { name: '', is_active: false })
+    }
+    prevIsOpenRef.current = isOpen
+    prevSchoolYearIdRef.current = schoolYear?.id
+  }, [isOpen, schoolYear, isEdit])
 
   if (!isOpen) return null
 

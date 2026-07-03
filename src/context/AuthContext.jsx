@@ -2,16 +2,9 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import axios from 'axios'
 import { API_BASE_URL, refreshAccessToken } from '../api/axiosInstance'
 import { clearAccessToken, setAccessToken as storeAccessToken } from '../api/tokenStore'
+import { userFromToken } from './authHelpers'
 
 const AuthContext = createContext(null)
-
-// The user object is derived from the JWT claims alone — nothing about the
-// session is persisted where page scripts could read it.
-function userFromToken(access) {
-  const raw = access.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-  const payload = JSON.parse(atob(raw))
-  return { username: payload.username, isAdmin: payload.is_staff === true }
-}
 
 export function AuthProvider({ children }) {
   const [accessToken, setAccessToken] = useState(null)
@@ -62,6 +55,7 @@ export function AuthProvider({ children }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext)
 }

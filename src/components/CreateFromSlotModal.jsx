@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { createStudentEvent } from '../api/studentProfile'
 import { createLesson } from '../api/lessons'
@@ -25,6 +25,8 @@ export default function CreateFromSlotModal({ isOpen, onClose, onSuccess, slotSt
   const [schoolYear, setSchoolYear]   = useState('')
   const [saving, setSaving]           = useState(false)
   const [validationError, setValidationError] = useState(null)
+  const prevIsOpenRef = useRef(false)
+  const prevSlotStartRef = useRef(null)
 
   useEffect(() => {
     getClassLevels().then(d => setClassLevels(Array.isArray(d) ? d : d.results ?? [])).catch(() => {})
@@ -32,21 +34,26 @@ export default function CreateFromSlotModal({ isOpen, onClose, onSuccess, slotSt
   }, [])
 
   useEffect(() => {
-    if (isOpen && slotStart) {
-      const defaultEnd = slotEnd
-        ? slotEnd
-        : new Date(new Date(slotStart).getTime() + 30 * 60 * 1000)
-      setStartDt(toDatetimeLocal(slotStart))
-      setEndDt(toDatetimeLocal(defaultEnd))
-      setMode('event')
-      setStudent(null)
-      setEventType('meeting')
-      setTitle('')
-      setClassLevel('')
-      setClassNumber('')
-      setSchoolYear('')
-      setValidationError(null)
+    if ((isOpen && !prevIsOpenRef.current) || (isOpen && slotStart !== prevSlotStartRef.current)) {
+      if (slotStart) {
+        const defaultEnd = slotEnd
+          ? slotEnd
+          : new Date(new Date(slotStart).getTime() + 30 * 60 * 1000)
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setStartDt(toDatetimeLocal(slotStart))
+        setEndDt(toDatetimeLocal(defaultEnd))
+        setMode('event')
+        setStudent(null)
+        setEventType('meeting')
+        setTitle('')
+        setClassLevel('')
+        setClassNumber('')
+        setSchoolYear('')
+        setValidationError(null)
+      }
     }
+    prevIsOpenRef.current = isOpen
+    prevSlotStartRef.current = slotStart
   }, [isOpen, slotStart, slotEnd])
 
   if (!isOpen) return null

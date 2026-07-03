@@ -40,14 +40,14 @@ export default function ClassesPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { reloadData() }, [reloadData])
+  useEffect(() => { reloadData() }, [reloadData]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const activeYear = schoolYears.find(y => y.is_active)
   const otherYears = schoolYears.filter(y => !y.is_active)
   // True when the active year has no enrolled students — counselor needs to pick from_year manually.
   const activeYearIsEmpty = !loading && !error && activeYear && classGroups.length === 0
 
-  const handleCardClick = (room, e) => {
+  const handleCardClick = (room) => {
     if (editingKey === classKey(room)) return
     navigate(`/classes/${room.class_level}/${room.class_number}`, {
       state: { levelName: room.class_level__name },

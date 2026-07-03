@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { createStudentEvent } from '../api/studentProfile'
 import { EVENT_TYPE_OPTIONS } from '../constants/eventTypes'
@@ -11,11 +11,13 @@ const INITIAL_FORM = { event_type: 'meeting', date: '', title: '', agenda: '', d
 export default function AddEventModal({ studentId, isOpen, onClose, onSuccess }) {
   const [form, setForm]     = useState(INITIAL_FORM)
   const [saving, setSaving] = useState(false)
+  const prevIsOpenRef = useRef(false)
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !prevIsOpenRef.current) {
       setForm({ ...INITIAL_FORM, date: toDatetimeLocal(new Date()) })
     }
+    prevIsOpenRef.current = isOpen
   }, [isOpen])
 
   if (!isOpen) return null

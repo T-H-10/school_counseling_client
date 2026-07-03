@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { completeAssignment, updateAssignment } from '../api/lessonAssignments'
 import { parseApiError } from '../utils/apiError'
@@ -7,11 +7,16 @@ import { inputClass } from '../utils/formClasses'
 export default function CompleteAssignmentModal({ assignment, isOpen, onClose, onSuccess }) {
   const [form, setForm] = useState({ completed_date: '', summary: '' })
   const [saving, setSaving] = useState(false)
+  const prevIsOpenRef = useRef(false)
+  const prevAssignmentIdRef = useRef(null)
 
   const isEdit = assignment?.status === 'completed'
 
   useEffect(() => {
-    if (isOpen && assignment) {
+    const isOpening = isOpen && !prevIsOpenRef.current
+    const assignmentChanged = assignment?.id !== prevAssignmentIdRef.current
+
+    if ((isOpening || assignmentChanged) && assignment) {
       const existing = assignment.completed_date
         ? new Date(assignment.completed_date).toISOString().slice(0, 10)
         : new Date().toISOString().slice(0, 10)
@@ -20,6 +25,8 @@ export default function CompleteAssignmentModal({ assignment, isOpen, onClose, o
         summary:        assignment.summary ?? '',
       })
     }
+    prevIsOpenRef.current = isOpen
+    prevAssignmentIdRef.current = assignment?.id
   }, [isOpen, assignment])
 
   if (!isOpen || !assignment) return null

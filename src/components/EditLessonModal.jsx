@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { updateLesson } from '../api/lessons'
 import { parseApiError } from '../utils/apiError'
@@ -7,15 +7,22 @@ import { inputClass } from '../utils/formClasses'
 export default function EditLessonModal({ lesson, isOpen, onClose, onSuccess }) {
   const [form, setForm] = useState({ title: '', description: '', presentation_url: '' })
   const [saving, setSaving] = useState(false)
+  const prevIsOpenRef = useRef(false)
+  const prevLessonIdRef = useRef(null)
 
   useEffect(() => {
-    if (isOpen && lesson) {
+    const isOpening = isOpen && !prevIsOpenRef.current
+    const lessonChanged = lesson?.id !== prevLessonIdRef.current
+
+    if ((isOpening || lessonChanged) && isOpen && lesson) {
       setForm({
         title:            lesson.title ?? '',
         description:      lesson.description ?? '',
         presentation_url: lesson.presentation_url ?? '',
       })
     }
+    prevIsOpenRef.current = isOpen
+    prevLessonIdRef.current = lesson?.id
   }, [isOpen, lesson])
 
   if (!isOpen || !lesson) return null

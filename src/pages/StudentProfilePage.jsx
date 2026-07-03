@@ -29,7 +29,8 @@ export default function StudentProfilePage() {
   const [archiving, setArchiving]           = useState(false)
   const [archiveError, setArchiveError]     = useState(null)
 
-  const fetchData = useCallback(() => {
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setError(false)
     Promise.all([getStudent(id), getStudentTimeline(id), getStudentEnrollments(id)])
@@ -42,9 +43,18 @@ export default function StudentProfilePage() {
       .finally(() => setLoading(false))
   }, [id])
 
-  useEffect(() => {
-    fetchData()
-  }, [fetchData])
+  const fetchData = useCallback(() => {
+    setLoading(true)
+    setError(false)
+    Promise.all([getStudent(id), getStudentTimeline(id), getStudentEnrollments(id)])
+      .then(([studentData, timelineData, enrollmentData]) => {
+        setStudent(studentData)
+        setTimeline(timelineData.timeline)
+        setEnrollments(enrollmentData.results ?? enrollmentData)
+      })
+      .catch(() => setError(true))
+      .finally(() => setLoading(false))
+  }, [id])
 
   const handleArchive = async () => {
     setArchiving(true)

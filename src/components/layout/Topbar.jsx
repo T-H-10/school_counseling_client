@@ -22,6 +22,7 @@ export default function Topbar({ onToggleSidebar, onOpenQuick }) {
     if (!trimmed) return
 
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     globalSearch(trimmed, { signal: controller.signal })
       .then(data => setResults(data))
