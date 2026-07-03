@@ -35,3 +35,4 @@ investigation_artifacts/
 
 # DOM snapshots captured on test failure (fed to the Healer agent)
 tests/_snapshots/
+test-results/

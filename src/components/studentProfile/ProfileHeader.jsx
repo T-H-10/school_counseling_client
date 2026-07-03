@@ -2,6 +2,7 @@ export default function ProfileHeader({
   student,
   onAddEvent,
   onEdit,
+  onReport,
   archiveConfirm,
   setArchiveConfirm,
   onArchive,
@@ -53,6 +54,13 @@ export default function ProfileHeader({
               className="border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 text-gray-600 hover:text-indigo-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors"
             >
               עריכה
+            </button>
+            <button
+              onClick={onReport}
+              data-testid="student-profile-report"
+              className="border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 text-gray-600 hover:text-indigo-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            >
+              דוח תלמיד
             </button>
             {!archiveConfirm ? (
               <button

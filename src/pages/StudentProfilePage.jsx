@@ -99,6 +99,7 @@ export default function StudentProfilePage() {
             student={student}
             onAddEvent={() => setShowModal(true)}
             onEdit={() => setShowEditModal(true)}
+            onReport={() => navigate(`/students/${id}/report`)}
             archiveConfirm={archiveConfirm}
             setArchiveConfirm={setArchiveConfirm}
             onArchive={handleArchive}

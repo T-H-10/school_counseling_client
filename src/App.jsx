@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import StudentsPage from './pages/StudentsPage'
 import StudentProfilePage from './pages/StudentProfilePage'
+import StudentReportPage from './pages/StudentReportPage'
 import LessonsPage from './pages/LessonsPage'
 import LessonDetailPage from './pages/LessonDetailPage'
 import CalendarPage from './pages/CalendarPage'
@@ -48,6 +49,15 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          {/* Standalone (outside AppLayout) so the printed page has no shell chrome */}
+          <Route
+            path="/students/:id/report"
+            element={
+              <ProtectedRoute>
+                <StudentReportPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/"
             element={
