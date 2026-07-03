@@ -1,7 +1,12 @@
 import axios from 'axios'
 import { clearAccessToken, getAccessToken, setAccessToken } from './tokenStore'
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+// Absolute URL in dev (http://localhost:8000); a same-origin path (/api) in
+// production, where the static site proxies /api/* to the backend.
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000').replace(
+  /\/$/,
+  ''
+)
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
