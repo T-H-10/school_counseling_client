@@ -78,9 +78,12 @@ def test_export_triggers_xlsx_download(logged_in_page):
 # SP-06 — Import XLSX Modal Opens and Runs Import Successfully
 def test_import_xlsx_opens_modal_and_succeeds(logged_in_page, tmp_path):
     active_year = logged_in_page.evaluate("""async () => {
-        const token = localStorage.getItem('accessToken')
+        // The access token is memory-only now; mint one from the refresh cookie.
+        const r = await fetch('http://localhost:8000/token/refresh/',
+            { method: 'POST', credentials: 'include' })
+        const { access } = await r.json()
         const resp = await fetch('http://localhost:8000/schoolYears/?is_active=true',
-            { headers: { Authorization: `Bearer ${token}` } })
+            { headers: { Authorization: `Bearer ${access}` } })
         const data = await resp.json()
         return data.results?.[0]?.name
     }""")
@@ -266,3 +269,119 @@ def test_notes_persists_after_edit(logged_in_page):
     notes_el = logged_in_page.get_by_test_id("student-profile-notes")
     notes_el.wait_for()
     assert notes_el.inner_text() == notes_text
+
+
+# SP-13 — Birth Date and Gender Persist After Edit
+def test_birth_date_and_gender_persist_after_edit(logged_in_page):
+    students = Sidebar(logged_in_page).navigate_to_students()
+    name = f"תאריך לידה {unique_suffix()}"
+
+    modal = students.open_add_modal()
+    modal.fill_required(name, random_id_number())
+    students = modal.submit()
+
+    students.search(name)
+    profile = students.get_card_with_name(name).click()
+
+    edit = profile.click_edit()
+    edit.birth_date_input.fill("2015-03-01")
+    edit.gender_select.select_option(value="female")
+    edit.submit_btn.click()
+    edit.root.wait_for(state="detached")
+    logged_in_page.wait_for_load_state("networkidle")
+
+    profile = StudentProfilePage(logged_in_page)
+    profile.birth_date_el.wait_for()
+    assert "2015-03-01" in profile.birth_date_el.inner_text()
+    assert profile.gender_el.inner_text() == "נקבה"
+
+
+# SP-14 — Guardian Contact Persists After Edit
+def test_guardian_contact_persists_after_edit(logged_in_page):
+    students = Sidebar(logged_in_page).navigate_to_students()
+    name = f"אפוטרופוס {unique_suffix()}"
+
+    modal = students.open_add_modal()
+    modal.fill_required(name, random_id_number())
+    students = modal.submit()
+
+    students.search(name)
+    profile = students.get_card_with_name(name).click()
+
+    edit = profile.click_edit()
+    edit.guardian_name_input.fill("רונית לוי")
+    edit.guardian_relation_input.fill("דודה")
+    edit.guardian_phone_input.fill("0509876543")
+    edit.submit_btn.click()
+    edit.root.wait_for(state="detached")
+    logged_in_page.wait_for_load_state("networkidle")
+
+    profile = StudentProfilePage(logged_in_page)
+    profile.guardian_el.wait_for()
+    guardian_text = profile.guardian_el.inner_text()
+    assert "רונית לוי" in guardian_text
+    assert "דודה" in guardian_text
+    assert "0509876543" in guardian_text
+
+
+# SP-15 — External Care Notes Persist After Edit
+def test_external_care_persists_after_edit(logged_in_page):
+    students = Sidebar(logged_in_page).navigate_to_students()
+    name = f"גורמים מטפלים {unique_suffix()}"
+    care_text = f"מטופל אצל פסיכולוג {unique_suffix()}"
+
+    modal = students.open_add_modal()
+    modal.fill_required(name, random_id_number())
+    students = modal.submit()
+
+    students.search(name)
+    profile = students.get_card_with_name(name).click()
+
+    edit = profile.click_edit()
+    edit.external_care_input.fill(care_text)
+    edit.submit_btn.click()
+    edit.root.wait_for(state="detached")
+    logged_in_page.wait_for_load_state("networkidle")
+
+    profile = StudentProfilePage(logged_in_page)
+    profile.external_care_el.wait_for()
+    assert profile.external_care_el.inner_text() == care_text
+
+
+# SP-16 — Setting Follow-Up Level to At-Risk Shows the Badge
+def test_follow_up_at_risk_shows_badge(logged_in_page):
+    students = Sidebar(logged_in_page).navigate_to_students()
+    name = f"מעקב סיכון {unique_suffix()}"
+
+    modal = students.open_add_modal()
+    modal.fill_required(name, random_id_number())
+    students = modal.submit()
+
+    students.search(name)
+    profile = students.get_card_with_name(name).click()
+
+    edit = profile.click_edit()
+    edit.follow_up_level_select.select_option(value="at_risk")
+    edit.submit_btn.click()
+    edit.root.wait_for(state="detached")
+    logged_in_page.wait_for_load_state("networkidle")
+
+    profile = StudentProfilePage(logged_in_page)
+    profile.follow_up_badge.wait_for()
+    assert profile.follow_up_badge.inner_text() == "בסיכון"
+
+
+# SP-17 — Default Follow-Up Level Shows No Badge
+def test_default_follow_up_level_shows_no_badge(logged_in_page):
+    students = Sidebar(logged_in_page).navigate_to_students()
+    name = f"ללא מעקב {unique_suffix()}"
+
+    modal = students.open_add_modal()
+    modal.fill_required(name, random_id_number())
+    students = modal.submit()
+
+    students.search(name)
+    profile = students.get_card_with_name(name).click()
+
+    profile.contact_card.wait_for()
+    assert profile.follow_up_badge.count() == 0
