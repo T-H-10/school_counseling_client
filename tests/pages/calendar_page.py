@@ -26,29 +26,54 @@ class CalendarPage(BasePage):
     def open_create_from_slot(self) -> "CreateFromSlotModal":
         from modals.create_from_slot_modal import CreateFromSlotModal
 
-        # Advance to a month with no events so any day cell is an unobstructed slot —
-        # independent of whatever data other tests have created in the current month.
+        # Months accumulate leftover events from earlier test runs indefinitely (there's
+        # no cleanup), so "the whole month is empty" stops being reliably findable within
+        # a bounded number of months. Instead, find a specific day cell whose row has no
+        # event overlapping it — that's the actual precondition for onSelectSlot to fire
+        # instead of hitting an existing event.
         self.switch_to_month()
         self.day_cells.first.wait_for()
+        cell = None
         for _ in range(24):
-            # Settle the events fetch before counting, otherwise a not-yet-loaded month
+            # Settle the events fetch before inspecting, otherwise a not-yet-loaded month
             # reads as empty and we land a slot on a cell another test already populated.
             self.page.wait_for_load_state("networkidle")
-            if self.page.locator(".rbc-event").count() == 0:
+            cell = self._find_unobstructed_cell()
+            if cell is not None:
                 break
             self.next_btn.click()
+
+        assert cell is not None, "Could not find an unobstructed day cell in the next 24 months"
 
         # react-big-calendar fires onSelectSlot on a mouse down→up over a day cell,
         # not on a synthetic click — so drive a real mouse sequence.
         # ~0.7 down the cell is the reliable hit zone: the top holds the date number
         # and the very bottom edge falls outside react-big-calendar's selectable area.
-        box = self.day_cells.nth(15).bounding_box()
+        box = cell.bounding_box()
         self.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] * 0.7)
         self.page.mouse.down()
         self.page.mouse.up()
         modal = CreateFromSlotModal(self.page)
         modal.root.wait_for()
         return modal
+
+    def _find_unobstructed_cell(self) -> Locator | None:
+        """Return a day cell whose row has no event overlapping its vertical range, or None."""
+        events = self.page.locator(".rbc-event")
+        event_boxes = [
+            box for box in (events.nth(i).bounding_box() for i in range(events.count())) if box
+        ]
+        for i in range(self.day_cells.count()):
+            box = self.day_cells.nth(i).bounding_box()
+            if box is None:
+                continue
+            cell_top, cell_bottom = box["y"], box["y"] + box["height"]
+            if not any(
+                eb["y"] < cell_bottom and eb["y"] + eb["height"] > cell_top
+                for eb in event_boxes
+            ):
+                return self.day_cells.nth(i)
+        return None
 
     def get_event_by_title(self, title: str) -> Locator:
         return self.page.locator(".rbc-event", has_text=title).first

@@ -306,7 +306,10 @@ def test_admin_resolve_support_request(page):
     resolved_row = support_page.find_row_by_subject(subject)
     resolved_row.wait_for()
 
-    assert support_page.row_is_resolved(request_id)
+    # Same networkidle race as elsewhere in this file: the resolve POST + list
+    # refetch can settle network-wise before React commits the new status badge,
+    # so poll for the badge text instead of a one-shot count check.
+    expect(resolved_row.get_by_text("טופל")).to_be_visible()
 
 
 # ---------------------------------------------------------------------------

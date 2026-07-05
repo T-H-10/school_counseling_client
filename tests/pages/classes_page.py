@@ -21,7 +21,13 @@ class ClassesPage(BasePage):
         return self.header.text_content()
 
     def has_classes(self) -> bool:
-        self.page.wait_for_load_state("networkidle")
+        # networkidle only tracks network activity — it can resolve before React
+        # commits the fetched classGroups to the DOM. Wait for the page's own
+        # loaded/empty signal instead of racing a synchronous count() after it.
+        self.page.wait_for_selector(
+            '[data-testid="class-card"], [data-testid="classes-empty"]',
+            timeout=15000,
+        )
         return self.cards.count() > 0
 
     def first_card(self) -> ClassCard:
