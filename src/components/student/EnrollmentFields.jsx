@@ -2,6 +2,9 @@ import { fieldClass, sectionLabel } from '../../utils/formClasses'
 import FieldError from '../ui/FieldError'
 
 export default function EnrollmentFields({ form, fieldErrors, onChange, schoolYears, classLevels, loadingLists }) {
+  const activeYears = schoolYears.filter(y => y.is_active)
+  const otherYears  = schoolYears.filter(y => !y.is_active)
+
   return (
     <>
       {/* ── Enrollment ── */}
@@ -21,7 +24,10 @@ export default function EnrollmentFields({ form, fieldErrors, onChange, schoolYe
           disabled={loadingLists}
         >
           <option value="">בחר שנת לימודים</option>
-          {schoolYears.map(sy => (
+          {activeYears.map(sy => (
+            <option key={sy.id} value={sy.id}>{sy.name} (פעיל)</option>
+          ))}
+          {otherYears.map(sy => (
             <option key={sy.id} value={sy.id}>{sy.name}</option>
           ))}
         </select>

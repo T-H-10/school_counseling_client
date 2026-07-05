@@ -1,4 +1,5 @@
-import { fieldClass, sectionLabel } from '../../utils/formClasses'
+import { fieldClass, fieldLabel, sectionLabel } from '../../utils/formClasses'
+import { GENDER_OPTIONS } from '../../constants/gender'
 import FieldError from '../ui/FieldError'
 
 export default function PersonalFields({ form, fieldErrors, onChange }) {
@@ -8,7 +9,7 @@ export default function PersonalFields({ form, fieldErrors, onChange }) {
       <p className={sectionLabel}>פרטי תלמיד</p>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className={fieldLabel}>
           שם מלא <span className="text-red-400">*</span>
         </label>
         <input
@@ -26,7 +27,7 @@ export default function PersonalFields({ form, fieldErrors, onChange }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className={fieldLabel}>
           תעודת זהות <span className="text-red-400">*</span>
         </label>
         <input
@@ -43,8 +44,39 @@ export default function PersonalFields({ form, fieldErrors, onChange }) {
         <FieldError msg={fieldErrors.id_number} />
       </div>
 
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={fieldLabel}>תאריך לידה</label>
+          <input
+            type="date"
+            name="birth_date"
+            value={form.birth_date}
+            onChange={onChange}
+            data-testid="student-birth-date"
+            className={fieldClass(fieldErrors.birth_date)}
+          />
+          <FieldError msg={fieldErrors.birth_date} />
+        </div>
+        <div>
+          <label className={fieldLabel}>מגדר</label>
+          <select
+            name="gender"
+            value={form.gender}
+            onChange={onChange}
+            data-testid="student-gender"
+            className={fieldClass(fieldErrors.gender)}
+          >
+            <option value="">בחר מגדר...</option>
+            {GENDER_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+          <FieldError msg={fieldErrors.gender} />
+        </div>
+      </div>
+
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">כתובת</label>
+        <label className={fieldLabel}>כתובת</label>
         <input
           type="text"
           name="address"
@@ -59,7 +91,7 @@ export default function PersonalFields({ form, fieldErrors, onChange }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">הערות</label>
+        <label className={fieldLabel}>הערות</label>
         <textarea
           name="notes"
           value={form.notes}

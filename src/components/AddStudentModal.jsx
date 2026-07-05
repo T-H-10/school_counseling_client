@@ -8,6 +8,7 @@ import { validateIsraeliId } from '../utils/validateId'
 import PersonalFields from './student/PersonalFields'
 import EnrollmentFields from './student/EnrollmentFields'
 import ParentFields from './student/ParentFields'
+import CareFields from './student/CareFields'
 
 const INITIAL_FORM = {
   full_name: '',
@@ -22,6 +23,13 @@ const INITIAL_FORM = {
   father_name: '',
   father_phone: '',
   parents_status: '',
+  birth_date: '',
+  gender: '',
+  guardian_name: '',
+  guardian_relation: '',
+  guardian_phone: '',
+  external_care: '',
+  follow_up_level: 'none',
 }
 
 export default function AddStudentModal({ isOpen, onClose, onSuccess }) {
@@ -126,6 +134,8 @@ export default function AddStudentModal({ isOpen, onClose, onSuccess }) {
           />
 
           <ParentFields form={form} fieldErrors={fieldErrors} onChange={handleChange} />
+
+          <CareFields form={form} fieldErrors={fieldErrors} onChange={handleChange} />
 
           <div className="flex items-center gap-3 pt-1">
             <button

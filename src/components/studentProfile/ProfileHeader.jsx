@@ -1,3 +1,5 @@
+import { FOLLOW_UP_BADGE_CLASS, FOLLOW_UP_LABEL } from '../../constants/followUp'
+
 export default function ProfileHeader({
   student,
   onAddEvent,
@@ -32,6 +34,14 @@ export default function ProfileHeader({
                 className="bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-400 px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap"
               >
                 בוגר/ת {student.graduation_year ?? ''}
+              </span>
+            )}
+            {student.follow_up_level && student.follow_up_level !== 'none' && (
+              <span
+                data-testid="student-profile-follow-up-badge"
+                className={`${FOLLOW_UP_BADGE_CLASS[student.follow_up_level]} px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap`}
+              >
+                {FOLLOW_UP_LABEL[student.follow_up_level]}
               </span>
             )}
           </div>

@@ -5,9 +5,10 @@ import { parseApiErrors } from '../utils/apiError'
 import { validateIsraeliId } from '../utils/validateId'
 import PersonalFields from './student/PersonalFields'
 import ParentFields from './student/ParentFields'
+import CareFields from './student/CareFields'
 
 export default function EditStudentModal({ isOpen, onClose, onSuccess, student }) {
-  const [form, setForm]               = useState({})
+  const [form, setForm]               = useState(null)
   const [saving, setSaving]           = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const prevIsOpenRef = useRef(false)
@@ -19,15 +20,22 @@ export default function EditStudentModal({ isOpen, onClose, onSuccess, student }
 
     if ((isOpening || studentChanged) && isOpen && student) {
       setForm({
-        full_name:      student.full_name      ?? '',
-        id_number:      student.id_number      ?? '',
-        address:        student.address        ?? '',
-        notes:          student.notes          ?? '',
-        mother_name:    student.mother_name    ?? '',
-        mother_phone:   student.mother_phone   ?? '',
-        father_name:    student.father_name    ?? '',
-        father_phone:   student.father_phone   ?? '',
-        parents_status: student.parents_status ?? '',
+        full_name:        student.full_name        ?? '',
+        id_number:        student.id_number        ?? '',
+        address:          student.address          ?? '',
+        notes:            student.notes            ?? '',
+        mother_name:      student.mother_name      ?? '',
+        mother_phone:     student.mother_phone     ?? '',
+        father_name:      student.father_name      ?? '',
+        father_phone:     student.father_phone     ?? '',
+        parents_status:   student.parents_status   ?? '',
+        birth_date:       student.birth_date       ?? '',
+        gender:           student.gender           ?? '',
+        guardian_name:    student.guardian_name    ?? '',
+        guardian_relation: student.guardian_relation ?? '',
+        guardian_phone:   student.guardian_phone   ?? '',
+        external_care:    student.external_care    ?? '',
+        follow_up_level:  student.follow_up_level  ?? 'none',
       })
       setFieldErrors({})
     }
@@ -35,7 +43,7 @@ export default function EditStudentModal({ isOpen, onClose, onSuccess, student }
     prevStudentIdRef.current = student?.id
   }, [isOpen, student])
 
-  if (!isOpen || !student) return null
+  if (!isOpen || !student || !form) return null
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -100,6 +108,8 @@ export default function EditStudentModal({ isOpen, onClose, onSuccess, student }
           <PersonalFields form={form} fieldErrors={fieldErrors} onChange={handleChange} />
 
           <ParentFields form={form} fieldErrors={fieldErrors} onChange={handleChange} />
+
+          <CareFields form={form} fieldErrors={fieldErrors} onChange={handleChange} />
 
           <div className="flex items-center gap-3 pt-1">
             <button
