@@ -1,17 +1,13 @@
 import { useEffect, useState, useCallback } from 'react'
 import toast from 'react-hot-toast'
 import { getSupportRequests, resolveSupportRequest } from '../../api/support'
+import { formatDate } from '../../utils/formatDate'
 
 const TABS = [
   { key: 'open', label: 'פתוח' },
   { key: 'resolved', label: 'טופל' },
   { key: 'all', label: 'הכל' },
 ]
-
-function formatDate(iso) {
-  if (!iso) return ''
-  return new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' })
-}
 
 export default function AdminSupportPage() {
   const [requests, setRequests] = useState([])

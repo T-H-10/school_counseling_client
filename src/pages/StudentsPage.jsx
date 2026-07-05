@@ -8,7 +8,7 @@ import { useDebouncedValue } from '../utils/useDebouncedValue'
 import AddStudentModal from '../components/AddStudentModal'
 import EditStudentModal from '../components/EditStudentModal'
 import ImportStudentsModal from '../components/ImportStudentsModal'
-import ConfirmDeleteModal from '../components/ConfirmDeleteModal'
+import ConfirmActionModal from '../components/ConfirmActionModal'
 import StudentsToolbar from '../components/students/StudentsToolbar'
 import StudentsFilterBar from '../components/students/StudentsFilterBar'
 import StudentsTable from '../components/students/StudentsTable'
@@ -212,7 +212,7 @@ export default function StudentsPage() {
         onClose={() => setShowImportModal(false)}
         onSuccess={() => setRefreshKey(k => k + 1)}
       />
-      <ConfirmDeleteModal
+      <ConfirmActionModal
         isOpen={!!pendingDeleteId}
         confirming={deleting}
         onConfirm={handleConfirmDelete}

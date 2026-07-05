@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { canAccessAdminArea, canAccessCounselorArea } from '../../utils/roleAccess'
 import SupportModal from '../SupportModal'
 
 const navItems = [
@@ -13,9 +14,11 @@ const navItems = [
 ]
 
 const adminItems = [
+  { to: '/admin', label: 'סקירה כללית', emoji: '📊', end: true, testid: 'sidebar-link-admin-overview' },
   { to: '/admin/schools', label: 'בתי ספר', emoji: '🏫', testid: 'sidebar-link-admin-schools' },
   { to: '/admin/counselors', label: 'יועצים', emoji: '👤', testid: 'sidebar-link-admin-counselors' },
   { to: '/admin/school-years', label: 'שנות לימודים', emoji: '📆', testid: 'sidebar-link-admin-years' },
+  { to: '/admin/archive', label: 'ארכיון', emoji: '🗄️', testid: 'sidebar-link-admin-archive' },
   { to: '/admin/support', label: 'פניות', emoji: '📬', testid: 'sidebar-link-admin-support' },
 ]
 
@@ -23,6 +26,12 @@ export default function Sidebar({ isOpen, onClose }) {
   const { user, logout } = useAuth()
   const username = user?.username ?? ''
   const isAdmin = user?.isAdmin === true
+  const showCounselorNav = canAccessCounselorArea(user)
+  const showAdminNav = canAccessAdminArea(user)
+  // Both sections show only for a hybrid user (admin + counselor) — that's
+  // the one case where the split needs a label to avoid reading as one
+  // undifferentiated list. Pure counselor/pure admin keep today's plain look.
+  const isHybrid = showCounselorNav && showAdminNav
   const [supportOpen, setSupportOpen] = useState(false)
 
   return (
@@ -47,50 +56,56 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-          {navItems.map(({ to, label, emoji, end, disabled, testid }) =>
-            disabled ? (
-              <span
-                key={label}
-                data-testid={testid}
-                className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-60 select-none"
-              >
-                <span className="text-base leading-none">{emoji}</span>
-                <span>{label}</span>
-                <span className="mr-auto text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 px-1.5 py-0.5 rounded">
-                  בקרוב
+        {showCounselorNav && (
+          <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+            {isHybrid && (
+              <p className="px-4 mb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider">עבודה שוטפת</p>
+            )}
+            {navItems.map(({ to, label, emoji, end, disabled, testid }) =>
+              disabled ? (
+                <span
+                  key={label}
+                  data-testid={testid}
+                  className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-60 select-none"
+                >
+                  <span className="text-base leading-none">{emoji}</span>
+                  <span>{label}</span>
+                  <span className="mr-auto text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 px-1.5 py-0.5 rounded">
+                    בקרוב
+                  </span>
                 </span>
-              </span>
-            ) : (
+              ) : (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  onClick={onClose}
+                  data-testid={testid}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+                    }`
+                  }
+                >
+                  <span className="text-base leading-none">{emoji}</span>
+                  {label}
+                </NavLink>
+              )
+            )}
+          </nav>
+        )}
+
+        {/* Admin section */}
+        {showAdminNav && (
+          <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+            <p className="px-4 mb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider">{isHybrid ? 'ניהול מערכת' : 'ניהול'}</p>
+            {adminItems.map(({ to, label, emoji, end, testid }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
-                onClick={onClose}
-                data-testid={testid}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
-                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`
-                }
-              >
-                <span className="text-base leading-none">{emoji}</span>
-                {label}
-              </NavLink>
-            )
-          )}
-        </nav>
-
-        {/* Admin section */}
-        {isAdmin && (
-          <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-            <p className="px-4 mb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider">ניהול</p>
-            {adminItems.map(({ to, label, emoji, testid }) => (
-              <NavLink
-                key={to}
-                to={to}
                 onClick={onClose}
                 data-testid={testid}
                 className={({ isActive }) =>

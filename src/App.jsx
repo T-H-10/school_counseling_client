@@ -4,9 +4,10 @@ import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider, useTheme } from './context/ThemeContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
+import CounselorRoute from './components/CounselorRoute'
+import RoleHome from './components/RoleHome'
 import AppLayout from './components/layout/AppLayout'
 import LoginPage from './pages/LoginPage'
-import DashboardPage from './pages/DashboardPage'
 import StudentsPage from './pages/StudentsPage'
 import StudentProfilePage from './pages/StudentProfilePage'
 import StudentReportPage from './pages/StudentReportPage'
@@ -16,9 +17,11 @@ import CalendarPage from './pages/CalendarPage'
 import ClassesPage from './pages/ClassesPage'
 import DocumentsPage from './pages/DocumentsPage'
 import ClassDetailPage from './pages/ClassDetailPage'
+import AdminOverviewPage from './pages/admin/AdminOverviewPage'
 import AdminSchoolsPage from './pages/admin/AdminSchoolsPage'
 import AdminCounselorsPage from './pages/admin/AdminCounselorsPage'
 import AdminSchoolYearsPage from './pages/admin/AdminSchoolYearsPage'
+import AdminArchivePage from './pages/admin/AdminArchivePage'
 import AdminSupportPage from './pages/admin/AdminSupportPage'
 
 function ThemedToaster() {
@@ -53,9 +56,9 @@ export default function App() {
           <Route
             path="/students/:id/report"
             element={
-              <ProtectedRoute>
+              <CounselorRoute>
                 <StudentReportPage />
-              </ProtectedRoute>
+              </CounselorRoute>
             }
           />
           <Route
@@ -66,18 +69,20 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<DashboardPage />} />
-            <Route path="students" element={<StudentsPage />} />
-            <Route path="students/:id" element={<StudentProfilePage />} />
-            <Route path="lessons" element={<LessonsPage />} />
-            <Route path="lessons/:id" element={<LessonDetailPage />} />
-            <Route path="calendar" element={<CalendarPage />} />
-            <Route path="classes" element={<ClassesPage />} />
-            <Route path="classes/:level/:number" element={<ClassDetailPage />} />
-            <Route path="documents" element={<DocumentsPage />} />
+            <Route index element={<RoleHome />} />
+            <Route path="students" element={<CounselorRoute><StudentsPage /></CounselorRoute>} />
+            <Route path="students/:id" element={<CounselorRoute><StudentProfilePage /></CounselorRoute>} />
+            <Route path="lessons" element={<CounselorRoute><LessonsPage /></CounselorRoute>} />
+            <Route path="lessons/:id" element={<CounselorRoute><LessonDetailPage /></CounselorRoute>} />
+            <Route path="calendar" element={<CounselorRoute><CalendarPage /></CounselorRoute>} />
+            <Route path="classes" element={<CounselorRoute><ClassesPage /></CounselorRoute>} />
+            <Route path="classes/:level/:number" element={<CounselorRoute><ClassDetailPage /></CounselorRoute>} />
+            <Route path="documents" element={<CounselorRoute><DocumentsPage /></CounselorRoute>} />
+            <Route path="admin" element={<AdminRoute><AdminOverviewPage /></AdminRoute>} />
             <Route path="admin/schools" element={<AdminRoute><AdminSchoolsPage /></AdminRoute>} />
             <Route path="admin/counselors" element={<AdminRoute><AdminCounselorsPage /></AdminRoute>} />
             <Route path="admin/school-years" element={<AdminRoute><AdminSchoolYearsPage /></AdminRoute>} />
+            <Route path="admin/archive" element={<AdminRoute><AdminArchivePage /></AdminRoute>} />
             <Route path="admin/support" element={<AdminRoute><AdminSupportPage /></AdminRoute>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

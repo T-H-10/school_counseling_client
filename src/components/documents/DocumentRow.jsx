@@ -4,7 +4,7 @@ import { deleteDocument, getDocumentContent, downloadDocument } from '../../api/
 import { downloadBlob } from '../../utils/downloadBlob'
 import { DOCUMENT_CATEGORY_MAP, fileIcon, formatFileSize } from '../../constants/documentCategories'
 import { parseApiError } from '../../utils/apiError'
-import ConfirmDeleteModal from '../ConfirmDeleteModal'
+import ConfirmActionModal from '../ConfirmActionModal'
 
 export default function DocumentRow({ doc, onEdit, onDeleted, compact }) {
   const [deleting, setDeleting]     = useState(false)
@@ -132,7 +132,7 @@ export default function DocumentRow({ doc, onEdit, onDeleted, compact }) {
         </div>
       </div>
 
-      <ConfirmDeleteModal
+      <ConfirmActionModal
         isOpen={showConfirm}
         onConfirm={handleDelete}
         onCancel={() => setShowConfirm(false)}

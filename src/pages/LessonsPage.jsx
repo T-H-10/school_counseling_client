@@ -6,7 +6,7 @@ import SkeletonTable from '../components/lessons/SkeletonTable'
 import EmptyState from '../components/lessons/EmptyState'
 import AddLessonModal from '../components/AddLessonModal'
 import EditLessonModal from '../components/EditLessonModal'
-import ConfirmDeleteModal from '../components/ConfirmDeleteModal'
+import ConfirmActionModal from '../components/ConfirmActionModal'
 
 export default function LessonsPage() {
   const [lessons, setLessons]           = useState([])
@@ -103,7 +103,7 @@ export default function LessonsPage() {
         onClose={() => setEditingLesson(null)}
         onSuccess={() => { setEditingLesson(null); fetchAll() }}
       />
-      <ConfirmDeleteModal
+      <ConfirmActionModal
         isOpen={!!deletingId}
         onConfirm={handleDelete}
         onCancel={() => setDeletingId(null)}

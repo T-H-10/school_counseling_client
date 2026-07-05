@@ -7,7 +7,7 @@ import AssignmentCard from '../components/lessons/AssignmentCard'
 import EditLessonModal from '../components/EditLessonModal'
 import AssignClassModal from '../components/AssignClassModal'
 import CompleteAssignmentModal from '../components/CompleteAssignmentModal'
-import ConfirmDeleteModal from '../components/ConfirmDeleteModal'
+import ConfirmActionModal from '../components/ConfirmActionModal'
 
 export default function LessonDetailPage() {
   const { id }     = useParams()
@@ -183,7 +183,7 @@ export default function LessonDetailPage() {
         onClose={() => setCompletingAssignment(null)}
         onSuccess={() => { setCompletingAssignment(null); fetchLesson() }}
       />
-      <ConfirmDeleteModal
+      <ConfirmActionModal
         isOpen={!!deletingAssignmentId}
         onConfirm={handleDeleteAssignment}
         onCancel={() => setDeletingAssignmentId(null)}
