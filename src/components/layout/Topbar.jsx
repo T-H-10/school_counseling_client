@@ -1,23 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { useDebouncedValue } from '../../utils/useDebouncedValue'
 import { globalSearch } from '../../api/search'
+import { isPureAdmin } from '../../utils/roleAccess'
 
 const EMPTY_RESULTS = { students: [], classes: [], documents: [], lessons: [] }
 
 export default function Topbar({ onToggleSidebar, onOpenQuick }) {
+  const { user } = useAuth()
   const { isDark, toggle } = useTheme()
   const navigate = useNavigate()
   const containerRef = useRef(null)
+  const adminMenuRef = useRef(null)
+  const pureAdmin = isPureAdmin(user)
 
   const [searchQuery, setSearchQuery] = useState('')
   const [results, setResults] = useState(EMPTY_RESULTS)
   const [loading, setLoading] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false)
   const debouncedQuery = useDebouncedValue(searchQuery, 350)
 
   useEffect(() => {
+    if (pureAdmin) return
     const trimmed = debouncedQuery.trim()
     if (!trimmed) return
 
@@ -30,12 +37,15 @@ export default function Topbar({ onToggleSidebar, onOpenQuick }) {
       .finally(() => setLoading(false))
 
     return () => controller.abort()
-  }, [debouncedQuery])
+  }, [debouncedQuery, pureAdmin])
 
   useEffect(() => {
     function handleClickOutside(e) {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
         setIsOpen(false)
+      }
+      if (adminMenuRef.current && !adminMenuRef.current.contains(e.target)) {
+        setAdminMenuOpen(false)
       }
     }
     function handleEscape(e) {
@@ -109,7 +119,12 @@ export default function Topbar({ onToggleSidebar, onOpenQuick }) {
         )}
       </button>
 
-      {/* Search bar — flex-1, fills the center */}
+      {/* Search bar — flex-1, fills the center. Hidden for a pure admin:
+          it only searches counselor-domain data (students/classes/documents/
+          lessons), which admin has no access to. */}
+      {pureAdmin ? (
+        <div className="flex-1" />
+      ) : (
       <div ref={containerRef} className="flex-1 relative">
         <form onSubmit={handleSearchSubmit}>
           <div className="relative">
@@ -203,17 +218,53 @@ export default function Topbar({ onToggleSidebar, onOpenQuick }) {
           </div>
         )}
       </div>
+      )}
 
       {/* Left group — quick action + mobile hamburger (last in RTL DOM = leftmost) */}
       <div className="flex items-center gap-2 shrink-0">
-        <button
-          onClick={onOpenQuick}
-          data-testid="quick-action-button"
-          className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
-        >
-          <span className="text-base leading-none">+</span>
-          <span className="hidden sm:inline">פעולה מהירה</span>
-        </button>
+        {pureAdmin ? (
+          <div ref={adminMenuRef} className="relative">
+            <button
+              onClick={() => setAdminMenuOpen(o => !o)}
+              data-testid="admin-quick-action-button"
+              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+            >
+              <span className="text-base leading-none">+</span>
+              <span className="hidden sm:inline">פעולות ניהול</span>
+            </button>
+
+            {adminMenuOpen && (
+              <div
+                data-testid="admin-quick-action-menu"
+                className="absolute top-full left-0 mt-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg dark:shadow-black/30 py-1 min-w-40 z-20"
+              >
+                <button
+                  onClick={() => { navigate('/admin/schools'); setAdminMenuOpen(false) }}
+                  data-testid="admin-quick-action-school"
+                  className="w-full text-start px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                >
+                  🏫 הוספת בית ספר
+                </button>
+                <button
+                  onClick={() => { navigate('/admin/counselors'); setAdminMenuOpen(false) }}
+                  data-testid="admin-quick-action-counselor"
+                  className="w-full text-start px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                >
+                  👤 הוספת יועץ
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <button
+            onClick={onOpenQuick}
+            data-testid="quick-action-button"
+            className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+          >
+            <span className="text-base leading-none">+</span>
+            <span className="hidden sm:inline">פעולה מהירה</span>
+          </button>
+        )}
 
         <button
           onClick={onToggleSidebar}

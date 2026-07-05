@@ -44,7 +44,7 @@ export default function AdminArchivePage() {
   }, [tab, school])
 
   useEffect(() => { fetchRows() }, [fetchRows]) // eslint-disable-line react-hooks/set-state-in-effect
-  useEffect(() => { fetchSummary() }, [fetchSummary]) // eslint-disable-line react-hooks/set-state-in-effect
+  useEffect(() => { fetchSummary() }, [fetchSummary])
 
   const handleRestore = async () => {
     const row = confirmRow

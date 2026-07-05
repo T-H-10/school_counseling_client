@@ -55,26 +55,55 @@ export default function Sidebar({ isOpen, onClose }) {
           </div>
         </div>
 
-        {/* Navigation */}
-        {showCounselorNav && (
-          <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-            {isHybrid && (
-              <p className="px-4 mb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider">עבודה שוטפת</p>
-            )}
-            {navItems.map(({ to, label, emoji, end, disabled, testid }) =>
-              disabled ? (
-                <span
-                  key={label}
-                  data-testid={testid}
-                  className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-60 select-none"
-                >
-                  <span className="text-base leading-none">{emoji}</span>
-                  <span>{label}</span>
-                  <span className="mr-auto text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 px-1.5 py-0.5 rounded">
-                    בקרוב
+        {/* Navigation — one flex-1 wrapper regardless of role, so the
+            trailing sections (contact-admin / user+logout) always anchor to
+            the same bottom position as they do for a plain counselor. */}
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+          {showCounselorNav && (
+            <>
+              {isHybrid && (
+                <p className="px-4 mb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider">עבודה שוטפת</p>
+              )}
+              {navItems.map(({ to, label, emoji, end, disabled, testid }) =>
+                disabled ? (
+                  <span
+                    key={label}
+                    data-testid={testid}
+                    className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-60 select-none"
+                  >
+                    <span className="text-base leading-none">{emoji}</span>
+                    <span>{label}</span>
+                    <span className="mr-auto text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 px-1.5 py-0.5 rounded">
+                      בקרוב
+                    </span>
                   </span>
-                </span>
-              ) : (
+                ) : (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={end}
+                    onClick={onClose}
+                    data-testid={testid}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+                      }`
+                    }
+                  >
+                    <span className="text-base leading-none">{emoji}</span>
+                    {label}
+                  </NavLink>
+                )
+              )}
+            </>
+          )}
+
+          {showAdminNav && (
+            <div className={showCounselorNav ? 'mt-4 pt-4 border-t border-gray-100 dark:border-gray-800' : ''}>
+              <p className="px-4 mb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider">{isHybrid ? 'ניהול מערכת' : 'ניהול'}</p>
+              {adminItems.map(({ to, label, emoji, end, testid }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -92,36 +121,10 @@ export default function Sidebar({ isOpen, onClose }) {
                   <span className="text-base leading-none">{emoji}</span>
                   {label}
                 </NavLink>
-              )
-            )}
-          </nav>
-        )}
-
-        {/* Admin section */}
-        {showAdminNav && (
-          <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-            <p className="px-4 mb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider">{isHybrid ? 'ניהול מערכת' : 'ניהול'}</p>
-            {adminItems.map(({ to, label, emoji, end, testid }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                onClick={onClose}
-                data-testid={testid}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
-                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`
-                }
-              >
-                <span className="text-base leading-none">{emoji}</span>
-                {label}
-              </NavLink>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </nav>
 
         {/* Contact admin button — visible to counselors (non-admins) */}
         {!isAdmin && (
