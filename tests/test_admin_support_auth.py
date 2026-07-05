@@ -1,23 +1,23 @@
-from pages import LoginPage
+from playwright.sync_api import expect
+
+from pages import AdminOverviewPage, LoginPage
 from components import Sidebar
 from modals.admin_counselor_modal import AdminCounselorModal
 from utils import unique_suffix
 
-EXPIRED_ACCESS_TOKEN = (
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-    ".eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNjAwMDAwMDAwLCJpYXQiOjE2MDAwMDAwMDAsImp0aSI6ImZha2UiLCJ1c2VyX2lkIjoxfQ"
-    ".fake_sig"
-)
-
 
 def _login_as_admin(page):
-    """Log in as the admin user (user / userf2) and return the page."""
+    """Log in as the admin user (user / userf2) and return the page.
+
+    A pure admin lands on /admin (RoleHome), not the counselor dashboard —
+    wait on AdminOverviewPage rather than HomePage's header.
+    """
     page.goto("/login")
     login = LoginPage(page)
     login.fill_username_tb("user")
     login.fill_password_tb("userf2")
-    home = login.click_login_btn()
-    home.header.wait_for()
+    login.click_login_btn()
+    AdminOverviewPage(page).root.wait_for()
     return page
 
 
@@ -48,7 +48,9 @@ def test_admin_create_school_duplicate_institution_code_rejected(page):
     modal.submit()
     page.wait_for_load_state("networkidle")
 
-    assert schools_page.row_contains_institution_code(code)
+    # networkidle only guarantees the refetch request finished, not that React
+    # has committed the new row yet — poll instead of a one-shot count check.
+    expect(schools_page.root.get_by_text(code)).to_be_visible()
 
     name2 = f"בית ספר ב {unique_suffix()}"
     modal2 = schools_page.open_add_modal()
@@ -81,7 +83,9 @@ def test_admin_create_counselor_new_counselor_can_login(page):
     modal.submit()
     page.wait_for_load_state("networkidle")
 
-    assert counselors_page.row_contains_username(username)
+    # Same as the schools-page check above: poll for the row instead of a
+    # one-shot count check right after networkidle.
+    expect(counselors_page.root.get_by_text(username)).to_be_visible()
 
     login_page = Sidebar(page).logout()
     login_page.login_btn.wait_for()
@@ -129,15 +133,22 @@ def test_admin_reset_counselor_password(page):
     edit_modal.reset_password("NewPass5678!")
     page.wait_for_load_state("networkidle")
 
+    # Resetting a password doesn't close the edit modal (by design, so you can
+    # keep editing) — its backdrop still covers the sidebar, so close it
+    # explicitly before trying to log out.
+    edit_modal.cancel()
+
     login_page = Sidebar(page).logout()
     login_page.login_btn.wait_for()
 
     login_page.fill_username_tb(username)
     login_page.fill_password_tb("Test1234!")
     login_page.click_login_btn()
-    page.wait_for_load_state("networkidle")
 
-    assert login_page.login_error_msg.count() > 0
+    # Same networkidle race as elsewhere in this file: it can resolve before
+    # the login POST even starts, so poll for the error instead of a one-shot
+    # count check.
+    expect(login_page.login_error_msg).to_be_visible()
 
     login_page.fill_username_tb(username)
     login_page.fill_password_tb("NewPass5678!")
@@ -189,10 +200,15 @@ def test_admin_activate_school_year_deactivates_previous(page):
     edit_modal.root.wait_for()
     edit_modal.set_active(True)
     edit_modal.submit()
-    page.wait_for_load_state("networkidle")
 
-    assert years_page.is_year_active(second_year_id)
-    assert not years_page.is_year_active(active_year_id)
+    # The activation PATCH + list refetch happen asynchronously after the
+    # click, so poll for the badge text rather than a one-shot check right
+    # after networkidle (which can resolve before the request even starts).
+    newly_active_row = years_page.get_year_row(second_year_id)
+    expect(newly_active_row.get_by_text("פעיל", exact=True)).to_be_visible()
+
+    previously_active_row = years_page.get_year_row(active_year_id)
+    expect(previously_active_row.get_by_text("לא פעיל", exact=True)).to_be_visible()
 
 
 # ---------------------------------------------------------------------------
@@ -206,7 +222,7 @@ def test_counselor_submit_support_request(logged_in_page):
     modal.fill("בעיה בהכנסת תלמיד", "אני מנסה להוסיף תלמיד אבל מופיעה שגיאה")
     modal.submit()
 
-    success = logged_in_page.get_by_text("הפנייה נשלחה בהצלחה")
+    success = logged_in_page.get_by_text("פנייתך נשלחה בהצלחה")
     success.wait_for(timeout=5000)
     assert success.count() > 0
 
@@ -281,36 +297,45 @@ def test_admin_resolve_support_request(page):
     request_id = int(testid.replace("admin-support-row-", ""))
 
     support_page.resolve_request(request_id)
+    page.wait_for_load_state("networkidle")
+
+    # The default tab is "open"; a resolved request drops out of that filter,
+    # so switch to "all" to find it again.
+    support_page.switch_to_tab("all")
+
+    resolved_row = support_page.find_row_by_subject(subject)
+    resolved_row.wait_for()
 
     assert support_page.row_is_resolved(request_id)
 
 
 # ---------------------------------------------------------------------------
-# AS-09 — Expired access token is transparently refreshed
+# AS-09 — Session survives a reload via silent cookie refresh
+# (the access token lives only in memory, so a reload forces the refresh path)
 # ---------------------------------------------------------------------------
 
-def test_expired_access_token_is_transparently_refreshed(logged_in_page):
-    logged_in_page.evaluate(
-        f"() => {{ localStorage.setItem('accessToken', '{EXPIRED_ACCESS_TOKEN}'); }}"
-    )
-
+def test_session_survives_reload_via_silent_refresh(logged_in_page):
     logged_in_page.goto("http://localhost:5173/students")
+    # goto() is itself a full navigation that needs a silent refresh (the
+    # in-memory access token doesn't survive it) — let that settle before
+    # reloading, otherwise the reload can abort the refresh request client-side
+    # after the server has already rotated the one-time-use refresh cookie,
+    # leaving the browser with a stale cookie and no way back in.
+    logged_in_page.wait_for_load_state("networkidle")
+    logged_in_page.reload()
     logged_in_page.wait_for_load_state("networkidle")
 
     assert "/login" not in logged_in_page.url
 
 
 # ---------------------------------------------------------------------------
-# AS-10 — Invalid refresh token redirects to login without looping
+# AS-10 — Without the refresh cookie the app lands on login, and tokens are
+# never present in web storage
 # ---------------------------------------------------------------------------
 
-def test_invalid_refresh_token_redirects_to_login(logged_in_page):
-    logged_in_page.evaluate(
-        "() => { "
-        "  localStorage.setItem('accessToken', 'invalid.token.value'); "
-        "  localStorage.setItem('refreshToken', 'invalid.token.value'); "
-        "}"
-    )
+def test_missing_refresh_cookie_redirects_to_login(logged_in_page):
+    # No cookie + in-memory-only access token → reload leaves no session at all
+    logged_in_page.context.clear_cookies()
 
     logged_in_page.goto("http://localhost:5173/students")
     logged_in_page.wait_for_load_state("networkidle")
@@ -321,7 +346,9 @@ def test_invalid_refresh_token_redirects_to_login(logged_in_page):
     login_btn.wait_for(timeout=5000)
     assert login_btn.count() > 0
 
-    access_token = logged_in_page.evaluate("() => localStorage.getItem('accessToken')")
-    refresh_token = logged_in_page.evaluate("() => localStorage.getItem('refreshToken')")
-    assert access_token is None
-    assert refresh_token is None
+
+def test_tokens_never_stored_in_web_storage(logged_in_page):
+    """XSS hardening: no token or user object may ever sit in localStorage."""
+    for key in ("accessToken", "refreshToken", "user"):
+        assert logged_in_page.evaluate(f"() => localStorage.getItem('{key}')") is None
+        assert logged_in_page.evaluate(f"() => sessionStorage.getItem('{key}')") is None

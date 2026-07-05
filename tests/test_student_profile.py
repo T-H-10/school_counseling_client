@@ -119,6 +119,7 @@ def test_import_xlsx_opens_modal_and_succeeds(logged_in_page, tmp_path):
 # SP-07 — Create Event with Non-Default Type Persists the Type Label
 def test_event_type_call_persists(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
+    students.search("דנה כהן")
     profile = students.get_card_with_name("דנה כהן").click()
 
     title = f"שיחת בדיקה {unique_suffix()}"
@@ -137,6 +138,7 @@ def test_event_type_call_persists(logged_in_page):
 # SP-08 — Optional Agenda Field Survives a Round-Trip
 def test_agenda_field_survives_round_trip(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
+    students.search("דנה כהן")
     profile = students.get_card_with_name("דנה כהן").click()
 
     title = f"אג'נדה {unique_suffix()}"
@@ -172,6 +174,7 @@ def _navigate_home_and_wait(logged_in_page):
 # SP-09 — Dashboard Status Toggle Marks Event Completed
 def test_dashboard_toggle_marks_completed(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
+    students.search("דנה כהן")
     profile = students.get_card_with_name("דנה כהן").click()
 
     # +5 min so the event lands in upcoming_today.
@@ -189,6 +192,7 @@ def test_dashboard_toggle_marks_completed(logged_in_page):
 # SP-10 — Completed Event Status Persistence
 def test_completed_event_status_persists(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
+    students.search("דנה כהן")
     profile = students.get_card_with_name("דנה כהן").click()
 
     # +5 min guarantees the event appears in upcoming_today when dashboard loads.

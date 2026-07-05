@@ -14,14 +14,29 @@ const axiosInstance = axios.create({
 
 // Uses bare axios (not the instance) so a failing refresh can't loop through
 // the 401 interceptor. withCredentials sends the httpOnly refresh cookie.
+//
+// Concurrent callers (e.g. React StrictMode's double effect invocation, or
+// several 401s firing at once) share a single in-flight request instead of
+// each rotating the one-time-use refresh cookie — two real requests would
+// mean only one succeeds, and if the other's response is ever lost (e.g. a
+// navigation aborts it after the server already rotated the token) the
+// session is stuck with a stale, blacklisted cookie.
+let refreshPromise = null
+
 export async function refreshAccessToken() {
-  const { data } = await axios.post(
-    `${API_BASE_URL}/token/refresh/`,
-    {},
-    { withCredentials: true }
-  )
-  setAccessToken(data.access)
-  return data.access
+  if (refreshPromise) return refreshPromise
+
+  refreshPromise = axios
+    .post(`${API_BASE_URL}/token/refresh/`, {}, { withCredentials: true })
+    .then(({ data }) => {
+      setAccessToken(data.access)
+      return data.access
+    })
+    .finally(() => {
+      refreshPromise = null
+    })
+
+  return refreshPromise
 }
 
 axiosInstance.interceptors.request.use((config) => {

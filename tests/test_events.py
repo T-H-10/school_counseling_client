@@ -6,6 +6,7 @@ from utils import unique_suffix
 
 def test_create_event_success(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
+    students.search("דנה כהן")
     profile = students.get_card_with_name("דנה כהן").click()
 
     today = datetime.now().strftime("%Y-%m-%dT%H:%M")
@@ -20,6 +21,7 @@ def test_create_event_success(logged_in_page):
 
 def test_create_event_missing_title_shows_error(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
+    students.search("דנה כהן")
     profile = students.get_card_with_name("דנה כהן").click()
 
     modal = profile.click_add_event()
@@ -33,6 +35,7 @@ def test_create_event_missing_title_shows_error(logged_in_page):
 
 def test_view_event_details(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
+    students.search("דנה כהן")
     profile = students.get_card_with_name("דנה כהן").click()
 
     today = datetime.now().strftime("%Y-%m-%dT%H:%M")

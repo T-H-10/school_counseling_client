@@ -42,6 +42,18 @@ class Sidebar(BasePage):
     # Admin section (visible only when user.isAdmin === true)
     # ------------------------------------------------------------------
 
+    def navigate_to_admin_overview(self) -> "AdminOverviewPage":
+        from pages.admin_overview_page import AdminOverviewPage
+
+        self.page.get_by_test_id("sidebar-link-admin-overview").click()
+        return AdminOverviewPage(self.page)
+
+    def navigate_to_admin_archive(self) -> "AdminArchivePage":
+        from pages.admin_archive_page import AdminArchivePage
+
+        self.page.get_by_test_id("sidebar-link-admin-archive").click()
+        return AdminArchivePage(self.page)
+
     def navigate_to_admin_schools(self) -> "AdminSchoolsPage":
         from pages.admin_schools_page import AdminSchoolsPage
 

@@ -170,7 +170,10 @@ def test_quick_action_document_card_opens_upload_modal(logged_in_page):
 
 def test_student_profile_shows_documents_section(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
-    # Use the seeded student that other tests also rely on.
+    # Use the seeded student that other tests also rely on. Search first: the
+    # list is paginated/infinite-scroll, so without a search the seed student
+    # may sit past the first page and never render.
+    students.search("דנה כהן")
     card = students.get_card_with_name("דנה כהן")
     card.click()
 

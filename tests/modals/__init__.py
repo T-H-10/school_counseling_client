@@ -8,6 +8,7 @@ from modals.add_student_modal import AddStudentModal
 from modals.assign_class_modal import AssignClassModal
 from modals.complete_assignment_modal import CompleteAssignmentModal
 from modals.confirm_delete_modal import ConfirmDeleteModal
+from modals.confirm_restore_modal import ConfirmRestoreModal
 from modals.create_from_slot_modal import CreateFromSlotModal
 from modals.edit_event_modal import EditEventModal
 from modals.edit_lesson_modal import EditLessonModal
@@ -26,6 +27,7 @@ __all__ = [
     "AssignClassModal",
     "CompleteAssignmentModal",
     "ConfirmDeleteModal",
+    "ConfirmRestoreModal",
     "CreateFromSlotModal",
     "EditEventModal",
     "EditLessonModal",

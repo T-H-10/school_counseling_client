@@ -30,7 +30,7 @@ class AdminSchoolYearsPage(BasePage):
     def is_year_active(self, year_id: int) -> bool:
         """Return True if the row for year_id shows a 'פעיל' status badge."""
         row = self.get_year_row(year_id)
-        return row.get_by_text("פעיל").count() > 0
+        return row.get_by_text("פעיל", exact=True).count() > 0
 
     def get_active_year_row(self) -> Locator:
         """Return the first row whose status cell contains 'פעיל'."""

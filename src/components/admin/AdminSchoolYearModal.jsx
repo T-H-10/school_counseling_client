@@ -78,7 +78,7 @@ export default function AdminSchoolYearModal({ isOpen, onClose, onSuccess, schoo
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">שנה פעילה</span>
           </label>
           {form.is_active && (
-            <p className="text-xs text-amber-600 dark:text-amber-400">שים לב: ייתכן שתהיה יותר משנה פעילה אחת במערכת</p>
+            <p className="text-xs text-amber-600 dark:text-amber-400">שים לב: הפעלת שנה זו תבטל את הפעלתה של שנת הלימודים הפעילה הנוכחית</p>
           )}
 
           <div className="flex gap-3 pt-2">
