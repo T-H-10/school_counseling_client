@@ -31,6 +31,9 @@ def test_search_student_by_id_number(logged_in_page):
 def test_open_student_profile(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
 
+    # Search first: the list is paginated/infinite-scroll, so without a search
+    # the seed student may sit past the first page and never render.
+    students.search("דנה כהן")
     card = students.get_card_with_name("דנה כהן")
     profile = card.click()
 
@@ -40,6 +43,9 @@ def test_open_student_profile(logged_in_page):
 def test_add_event_from_profile(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
 
+    # Search first: the list is paginated/infinite-scroll, so without a search
+    # the seed student may sit past the first page and never render.
+    students.search("דנה כהן")
     card = students.get_card_with_name("דנה כהן")
     profile = card.click()
 
@@ -52,6 +58,10 @@ def test_add_event_from_profile(logged_in_page):
 
 def test_edit_event_title_persists(logged_in_page):
     students = Sidebar(logged_in_page).navigate_to_students()
+
+    # Search first: the list is paginated/infinite-scroll, so without a search
+    # the seed student may sit past the first page and never render.
+    students.search("דנה כהן")
     profile = students.get_card_with_name("דנה כהן").click()
 
     original = f"פגישה לעריכה {unique_suffix()}"
