@@ -11,8 +11,14 @@ class StudentProfilePage(BasePage):
         self.back_link: Locator = page.get_by_text("חזרה לרשימת התלמידים")
         self.add_event_btn: Locator = page.get_by_test_id("student-profile-add-event")
         self.edit_btn: Locator = page.get_by_test_id("student-profile-edit")
+        self.report_btn: Locator = page.get_by_test_id("student-profile-report")
         self.name_heading: Locator = page.get_by_test_id("student-profile-name")
         self.contact_card: Locator = page.get_by_test_id("student-profile-contact")
+        self.birth_date_el: Locator = page.get_by_test_id("student-profile-birth-date")
+        self.gender_el: Locator = page.get_by_test_id("student-profile-gender")
+        self.guardian_el: Locator = page.get_by_test_id("student-profile-guardian")
+        self.external_care_el: Locator = page.get_by_test_id("student-profile-external-care")
+        self.follow_up_badge: Locator = page.get_by_test_id("student-profile-follow-up-badge")
 
     def get_back_link_text(self) -> str:
         return self.back_link.inner_text()
@@ -26,6 +32,12 @@ class StudentProfilePage(BasePage):
 
         self.edit_btn.click()
         return EditStudentModal(self.page)
+
+    def open_report(self) -> "StudentReportPage":
+        from pages.student_report_page import StudentReportPage
+
+        self.report_btn.click()
+        return StudentReportPage(self.page)
 
     def get_event_with_title(self, title: str) -> EventCard:
         root = self.page.get_by_test_id("timeline-event").filter(

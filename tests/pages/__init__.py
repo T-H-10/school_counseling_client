@@ -12,6 +12,7 @@ from pages.lessons_page import LessonsPage
 from pages.login_page import LoginPage
 from pages.students_page import StudentsPage
 from pages.student_profile_page import StudentProfilePage
+from pages.student_report_page import StudentReportPage
 
 __all__ = [
     "AdminCounselorsPage",
@@ -28,4 +29,5 @@ __all__ = [
     "LoginPage",
     "StudentsPage",
     "StudentProfilePage",
+    "StudentReportPage",
 ]

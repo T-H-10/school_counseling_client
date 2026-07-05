@@ -18,6 +18,13 @@ class EditStudentModal(BasePage):
         self.father_phone_input: Locator = page.get_by_test_id("student-father-phone")
         self.parents_status_select: Locator = page.get_by_test_id("student-parents-status")
         self.notes_input: Locator = page.get_by_test_id("student-notes")
+        self.birth_date_input: Locator = page.get_by_test_id("student-birth-date")
+        self.gender_select: Locator = page.get_by_test_id("student-gender")
+        self.guardian_name_input: Locator = page.get_by_test_id("student-guardian-name")
+        self.guardian_relation_input: Locator = page.get_by_test_id("student-guardian-relation")
+        self.guardian_phone_input: Locator = page.get_by_test_id("student-guardian-phone")
+        self.external_care_input: Locator = page.get_by_test_id("student-external-care")
+        self.follow_up_level_select: Locator = page.get_by_test_id("student-follow-up-level")
         self.submit_btn: Locator = page.get_by_test_id("edit-student-submit")
         self.cancel_btn: Locator = page.get_by_test_id("edit-student-cancel")
         # FieldError <p> has no data-testid; use xpath sibling traversal.
