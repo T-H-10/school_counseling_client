@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import { updateLesson } from '../api/lessons'
 import { parseApiError } from '../utils/apiError'
 import { inputClass } from '../utils/formClasses'
+import { isSafeHttpUrl } from '../utils/safeUrl'
 
 export default function EditLessonModal({ lesson, isOpen, onClose, onSuccess }) {
   const [form, setForm] = useState({ title: '', description: '', presentation_url: '' })
@@ -34,6 +35,10 @@ export default function EditLessonModal({ lesson, isOpen, onClose, onSuccess }) 
 
   const handleSubmit = async e => {
     e.preventDefault()
+    if (form.presentation_url && !isSafeHttpUrl(form.presentation_url)) {
+      toast.error('קישור למצגת חייב להתחיל ב-http:// או https://')
+      return
+    }
     setSaving(true)
     try {
       await updateLesson(lesson.id, {

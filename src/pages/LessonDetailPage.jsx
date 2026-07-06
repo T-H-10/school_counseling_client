@@ -8,6 +8,7 @@ import EditLessonModal from '../components/EditLessonModal'
 import AssignClassModal from '../components/AssignClassModal'
 import CompleteAssignmentModal from '../components/CompleteAssignmentModal'
 import ConfirmActionModal from '../components/ConfirmActionModal'
+import { safeHttpUrl } from '../utils/safeUrl'
 
 export default function LessonDetailPage() {
   const { id }     = useParams()
@@ -120,9 +121,9 @@ export default function LessonDetailPage() {
           >
             🏫 שייך לכיתה נוספת
           </button>
-          {lesson.presentation_url && (
+          {safeHttpUrl(lesson.presentation_url) && (
             <a
-              href={lesson.presentation_url}
+              href={safeHttpUrl(lesson.presentation_url)}
               target="_blank"
               rel="noopener noreferrer"
               data-testid="lesson-detail-presentation"
