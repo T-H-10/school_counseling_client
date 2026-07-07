@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
@@ -7,22 +8,39 @@ import AdminRoute from './components/AdminRoute'
 import CounselorRoute from './components/CounselorRoute'
 import RoleHome from './components/RoleHome'
 import AppLayout from './components/layout/AppLayout'
+// Eager: the login screen is the first paint — it must not wait for a chunk.
 import LoginPage from './pages/LoginPage'
-import StudentsPage from './pages/StudentsPage'
-import StudentProfilePage from './pages/StudentProfilePage'
-import StudentReportPage from './pages/StudentReportPage'
-import LessonsPage from './pages/LessonsPage'
-import LessonDetailPage from './pages/LessonDetailPage'
-import CalendarPage from './pages/CalendarPage'
-import ClassesPage from './pages/ClassesPage'
-import DocumentsPage from './pages/DocumentsPage'
-import ClassDetailPage from './pages/ClassDetailPage'
-import AdminOverviewPage from './pages/admin/AdminOverviewPage'
-import AdminSchoolsPage from './pages/admin/AdminSchoolsPage'
-import AdminCounselorsPage from './pages/admin/AdminCounselorsPage'
-import AdminSchoolYearsPage from './pages/admin/AdminSchoolYearsPage'
-import AdminArchivePage from './pages/admin/AdminArchivePage'
-import AdminSupportPage from './pages/admin/AdminSupportPage'
+
+// Route-level code splitting: each page's code downloads on first visit
+// instead of shipping in the initial bundle. Biggest win is CalendarPage,
+// which pulls react-big-calendar + moment; router navigations run in a
+// transition, so the current page stays visible while a chunk loads.
+const StudentsPage = lazy(() => import('./pages/StudentsPage'))
+const StudentProfilePage = lazy(() => import('./pages/StudentProfilePage'))
+const StudentReportPage = lazy(() => import('./pages/StudentReportPage'))
+const LessonsPage = lazy(() => import('./pages/LessonsPage'))
+const LessonDetailPage = lazy(() => import('./pages/LessonDetailPage'))
+const CalendarPage = lazy(() => import('./pages/CalendarPage'))
+const ClassesPage = lazy(() => import('./pages/ClassesPage'))
+const DocumentsPage = lazy(() => import('./pages/DocumentsPage'))
+const ClassDetailPage = lazy(() => import('./pages/ClassDetailPage'))
+const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'))
+const AdminSchoolsPage = lazy(() => import('./pages/admin/AdminSchoolsPage'))
+const AdminCounselorsPage = lazy(() => import('./pages/admin/AdminCounselorsPage'))
+const AdminSchoolYearsPage = lazy(() => import('./pages/admin/AdminSchoolYearsPage'))
+const AdminArchivePage = lazy(() => import('./pages/admin/AdminArchivePage'))
+const AdminSupportPage = lazy(() => import('./pages/admin/AdminSupportPage'))
+
+function PageLoader() {
+  return (
+    <div
+      className="text-center py-16 text-gray-400 dark:text-gray-500 text-sm"
+      data-testid="page-loader"
+    >
+      טוען...
+    </div>
+  )
+}
 
 function ThemedToaster() {
   const { isDark } = useTheme()
@@ -50,6 +68,7 @@ export default function App() {
     <ThemedToaster />
     <BrowserRouter>
       <AuthProvider>
+        <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           {/* Standalone (outside AppLayout) so the printed page has no shell chrome */}
@@ -87,6 +106,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
     </ThemeProvider>
