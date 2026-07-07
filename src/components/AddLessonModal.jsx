@@ -4,6 +4,7 @@ import { createLesson } from '../api/lessons'
 import { getSchoolYears } from '../api/schoolYears'
 import { parseApiError } from '../utils/apiError'
 import { inputClass } from '../utils/formClasses'
+import { isSafeHttpUrl } from '../utils/safeUrl'
 
 const INITIAL_FORM = { title: '', school_year: '', description: '', presentation_url: '' }
 
@@ -35,6 +36,10 @@ export default function AddLessonModal({ isOpen, onClose, onSuccess }) {
 
   const handleSubmit = async e => {
     e.preventDefault()
+    if (form.presentation_url && !isSafeHttpUrl(form.presentation_url)) {
+      toast.error('קישור למצגת חייב להתחיל ב-http:// או https://')
+      return
+    }
     setSaving(true)
     try {
       await createLesson({

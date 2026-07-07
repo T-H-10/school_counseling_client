@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { safeHttpUrl } from '../../utils/safeUrl'
 
 function formatDate(dt) {
   if (!dt) return null
@@ -65,9 +66,9 @@ export default function LessonCard({ lesson, onEdit, onDelete }) {
       )}
 
       {/* Presentation link */}
-      {lesson.presentation_url && (
+      {safeHttpUrl(lesson.presentation_url) && (
         <a
-          href={lesson.presentation_url}
+          href={safeHttpUrl(lesson.presentation_url)}
           target="_blank"
           rel="noopener noreferrer"
           onClick={e => e.stopPropagation()}
