@@ -20,6 +20,9 @@ const adminItems = [
   { to: '/admin/school-years', label: 'שנות לימודים', emoji: '📆', testid: 'sidebar-link-admin-years' },
   { to: '/admin/archive', label: 'ארכיון', emoji: '🗄️', testid: 'sidebar-link-admin-archive' },
   { to: '/admin/support', label: 'פניות', emoji: '📬', testid: 'sidebar-link-admin-support' },
+  // Backup/restore is a desktop/hybrid concept (cloud relies on the managed
+  // provider's own backups) — filtered out below when not running locally.
+  { to: '/admin/backup', label: 'גיבוי ושחזור', emoji: '💾', testid: 'sidebar-link-admin-backup', localOnly: true },
 ]
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -32,6 +35,8 @@ export default function Sidebar({ isOpen, onClose }) {
   // the one case where the split needs a label to avoid reading as one
   // undifferentiated list. Pure counselor/pure admin keep today's plain look.
   const isHybrid = showCounselorNav && showAdminNav
+  const isLocalDeployment = user?.deploymentMode != null && user.deploymentMode !== 'cloud'
+  const visibleAdminItems = adminItems.filter(item => !item.localOnly || isLocalDeployment)
   const [supportOpen, setSupportOpen] = useState(false)
 
   return (
@@ -103,7 +108,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {showAdminNav && (
             <div className={showCounselorNav ? 'mt-4 pt-4 border-t border-gray-100 dark:border-gray-800' : ''}>
               <p className="px-4 mb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider">{isHybrid ? 'ניהול מערכת' : 'ניהול'}</p>
-              {adminItems.map(({ to, label, emoji, end, testid }) => (
+              {visibleAdminItems.map(({ to, label, emoji, end, testid }) => (
                 <NavLink
                   key={to}
                   to={to}

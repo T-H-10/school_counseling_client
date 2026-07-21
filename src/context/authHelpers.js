@@ -5,5 +5,6 @@ export function userFromToken(access) {
     username: payload.username,
     isAdmin: payload.is_staff === true,
     hasCounselor: payload.has_counselor === true,
+    deploymentMode: payload.deployment_mode,
   }
 }

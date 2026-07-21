@@ -23,6 +23,7 @@ import AdminCounselorsPage from './pages/admin/AdminCounselorsPage'
 import AdminSchoolYearsPage from './pages/admin/AdminSchoolYearsPage'
 import AdminArchivePage from './pages/admin/AdminArchivePage'
 import AdminSupportPage from './pages/admin/AdminSupportPage'
+import AdminBackupPage from './pages/admin/AdminBackupPage'
 
 function ThemedToaster() {
   const { isDark } = useTheme()
@@ -84,6 +85,7 @@ export default function App() {
             <Route path="admin/school-years" element={<AdminRoute><AdminSchoolYearsPage /></AdminRoute>} />
             <Route path="admin/archive" element={<AdminRoute><AdminArchivePage /></AdminRoute>} />
             <Route path="admin/support" element={<AdminRoute><AdminSupportPage /></AdminRoute>} />
+            <Route path="admin/backup" element={<AdminRoute><AdminBackupPage /></AdminRoute>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

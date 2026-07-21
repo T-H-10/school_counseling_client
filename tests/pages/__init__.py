@@ -1,4 +1,5 @@
 from pages.admin_archive_page import AdminArchivePage
+from pages.admin_backup_page import AdminBackupPage
 from pages.admin_counselors_page import AdminCounselorsPage
 from pages.admin_overview_page import AdminOverviewPage
 from pages.admin_schools_page import AdminSchoolsPage
@@ -18,6 +19,7 @@ from pages.student_report_page import StudentReportPage
 
 __all__ = [
     "AdminArchivePage",
+    "AdminBackupPage",
     "AdminCounselorsPage",
     "AdminOverviewPage",
     "AdminSchoolsPage",

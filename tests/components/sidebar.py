@@ -78,6 +78,12 @@ class Sidebar(BasePage):
         self.page.get_by_test_id("sidebar-link-admin-support").click()
         return AdminSupportPage(self.page)
 
+    def navigate_to_admin_backup(self) -> "AdminBackupPage":
+        from pages.admin_backup_page import AdminBackupPage
+
+        self.page.get_by_test_id("sidebar-link-admin-backup").click()
+        return AdminBackupPage(self.page)
+
     # ------------------------------------------------------------------
     # Counselor (non-admin) support button
     # ------------------------------------------------------------------
