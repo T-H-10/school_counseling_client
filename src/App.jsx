@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
@@ -7,6 +8,7 @@ import AdminRoute from './components/AdminRoute'
 import CounselorRoute from './components/CounselorRoute'
 import RoleHome from './components/RoleHome'
 import AppLayout from './components/layout/AppLayout'
+// Eager: the login screen is the first paint — it must not wait for a chunk.
 import LoginPage from './pages/LoginPage'
 import StudentsPage from './pages/StudentsPage'
 import StudentProfilePage from './pages/StudentProfilePage'
@@ -23,7 +25,6 @@ import AdminCounselorsPage from './pages/admin/AdminCounselorsPage'
 import AdminSchoolYearsPage from './pages/admin/AdminSchoolYearsPage'
 import AdminArchivePage from './pages/admin/AdminArchivePage'
 import AdminSupportPage from './pages/admin/AdminSupportPage'
-import AdminBackupPage from './pages/admin/AdminBackupPage'
 
 function ThemedToaster() {
   const { isDark } = useTheme()
@@ -51,6 +52,7 @@ export default function App() {
     <ThemedToaster />
     <BrowserRouter>
       <AuthProvider>
+        <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           {/* Standalone (outside AppLayout) so the printed page has no shell chrome */}
@@ -89,6 +91,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
     </ThemeProvider>
